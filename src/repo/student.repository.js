@@ -1,0 +1,50 @@
+const pool = require("../config/database.js");
+
+exports.findAll = async () => {
+    const result = await pool.query(
+        "SELECT * FROM public.students ORDER BY id"
+    );
+
+    return result.rows;
+};
+
+exports.findById = async (id) => {
+    const result = await pool.query(
+        "SELECT * FROM students WHERE id = $1",
+        [id]
+    );
+
+    return result.rows[0];
+};
+
+exports.delete = async (id) => {
+    const result = await pool.query(
+        `DELETE FROM public.students
+         WHERE id = $1
+         RETURNING *`,
+        [id]
+    );
+
+    return result.rows[0];
+}
+
+
+exports.create = async (email, phone, name, hashedPassword) => {
+    const result = await pool.query(
+        `INSERT INTO public.students
+        (email, phone, name, password)
+        VALUES ($1, $2, $3, $4)
+        RETURNING *`,
+        [email, phone, name, hashedPassword]
+    );
+
+    return result.rows[0];
+};
+exports.findByEmail = async (email) => {
+    const result = await pool.query(
+        `SELECT * FROM students WHERE email = $1`,
+        [email]
+    );
+
+    return result.rows[0] || null;
+};
