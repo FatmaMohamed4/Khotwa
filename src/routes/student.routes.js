@@ -7,4 +7,5 @@ router.get("/all", getAllStudents);
 router.get("/:id", getStudentById)
 router.post('/register',register)
 
+
 module.exports = router;
