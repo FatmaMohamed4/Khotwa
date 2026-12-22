@@ -1,4 +1,4 @@
-const { StudentAlreadyExistsError } = require("../error/studentError.js");
+const { StudentAlreadyExistsError ,RequiredAllError} = require("../error/studentError.js");
 const StudentResponseDTO = require("../models/dto/student-response.dto.js");
 const studentRepository = require("../repo/student.repository.js");
 const { hashPassword } = require("../utils/hash.js");
@@ -24,9 +24,7 @@ exports.register = async ({ email, phone, name, password }) => {
 
     // 1. Check if password exists
     if (!name || !email || !phone || !password) {
-        const error = new Error("All fields are required");
-        error.statusCode = 400;
-        throw error;
+       throw RequiredAllError;
     }
 
     // 2. Check if email already exists

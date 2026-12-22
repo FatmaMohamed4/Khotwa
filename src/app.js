@@ -2,6 +2,7 @@ const express = require("express");
 const cors = require("cors");
 
 const studentRoutes = require("../src/routes/student.routes.js");
+const errorHandler = require("./error/errorHandler.js");
 
 const app = express();
 
@@ -27,5 +28,8 @@ app.use((req, res) => {
         message: "Route Not Found"
     });
 });
+
+
+app.use(errorHandler);
 
 module.exports = app;
