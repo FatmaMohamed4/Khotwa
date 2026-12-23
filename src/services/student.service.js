@@ -1,7 +1,9 @@
-const { StudentAlreadyExistsError ,RequiredAllError} = require("../error/studentError.js");
+const { StudentAlreadyExistsError ,RequiredAllError, IncorrectCredentials} = require("../error/studentError.js");
 const StudentResponseDTO = require("../models/dto/student-response.dto.js");
 const studentRepository = require("../repo/student.repository.js");
-const { hashPassword } = require("../utils/hash.js");
+const { hashPassword ,comparePassword} = require("../utils/hash.js");
+const {createAccessToken, createRefreshToken}  = require('../utils/jwt.js')
+
 
 exports.getAllStudents = async () => {
     const students = await studentRepository.findAll();
@@ -12,9 +14,7 @@ exports.getStudentById = async (id) => {
     const student = await studentRepository.findById(id);
 
     if (!student) {
-        const error = new Error("Student not found");
-        error.statusCode = 404;
-        throw error;
+        throw IncorrectCredentials()
     }
 
     return new StudentResponseDTO(student);
@@ -24,7 +24,7 @@ exports.register = async ({ email, phone, name, password }) => {
 
     // 1. Check if password exists
     if (!name || !email || !phone || !password) {
-       throw RequiredAllError;
+       throw RequiredAllError();
     }
 
     // 2. Check if email already exists
@@ -47,4 +47,36 @@ exports.register = async ({ email, phone, name, password }) => {
 
     // 5. Return safe student data
     return new StudentResponseDTO(student);
+};
+
+
+exports.login = async ({ email, password }) => {
+
+    if (!email || !password) {
+        throw  RequiredAllError()
+    }
+
+    const student = await studentRepository.findByEmail(email);
+
+    if (!student) {
+        throw IncorrectCredentials();
+    }
+
+    const isPasswordValid = await comparePassword(
+        password,
+        student.password
+    );
+
+    if (!isPasswordValid) {
+        throw IncorrectCredentials();
+    }
+
+    const accessToken = createAccessToken(student);
+    const refreshToken = createRefreshToken(student);
+
+    return {
+        student: new StudentResponseDTO(student),
+        accessToken,
+        refreshToken
+    };
 };

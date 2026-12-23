@@ -1,6 +1,7 @@
 const jwt = require("jsonwebtoken");
 
-
+ACCESS_SECRET = process.env.ACCESS_SECRET
+REFRESH_SECRET=process.env.REFRESH_SECRET
 exports.createAccessToken = (user) => {
     return jwt.sign({email: user.email}, ACCESS_SECRET, {expiresIn: '1h'})
 }
