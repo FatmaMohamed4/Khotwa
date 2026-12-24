@@ -3,7 +3,7 @@ class StudentResponseDTO {
         this.id = student.id;
         this.name = student.name;
         this.email = student.email;
-        this.phone = student.phonenumber;
+        this.phone = student.phone;
     }
 }
 

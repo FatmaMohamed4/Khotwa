@@ -50,13 +50,45 @@ exports.register = async ({ email, phone, name, password }) => {
 };
 
 
-exports.login = async ({ email, password }) => {
+// exports.login = async ({ email, password }) => {
 
-    if (!email || !password) {
-        throw  RequiredAllError()
+//     if (!email || !password) {
+//         throw  RequiredAllError()
+//     }
+
+//     const student = await studentRepository.findByEmail(email);
+
+//     if (!student) {
+//         throw IncorrectCredentials();
+//     }
+
+//     const isPasswordValid = await comparePassword(
+//         password,
+//         student.password
+//     );
+
+//     if (!isPasswordValid) {
+//         throw IncorrectCredentials();
+//     }
+
+//     const accessToken = createAccessToken(student);
+//     const refreshToken = createRefreshToken(student);
+
+//     return {
+//         student: new StudentResponseDTO(student),
+//         accessToken,
+//         refreshToken
+//     };
+// };
+
+
+exports.login = async ({ identifier, password }) => {
+
+    if (!identifier || !password) {
+        throw RequiredAllError();
     }
 
-    const student = await studentRepository.findByEmail(email);
+    const student = await studentRepository.findByEmailOrPhone(identifier);
 
     if (!student) {
         throw IncorrectCredentials();

@@ -57,17 +57,12 @@ exports.register = async (req, res, next) => {
 
 exports.login = async (req, res, next) => {
     try {
-        const { email, password } = req.body;
+        
+        // console.log(req.body);
 
-        const result = await studentService.login({
-            email,
-            password
-        });
+        const result = await studentService.login(req.body);
 
-        return res.status(200).json({
-            message: "Login successful",
-            data: result
-        });
+        return res.status(200).json(result);
 
     } catch (error) {
         next(error);

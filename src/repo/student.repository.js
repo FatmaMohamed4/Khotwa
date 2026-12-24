@@ -48,3 +48,14 @@ exports.findByEmail = async (email) => {
 
     return result.rows[0] || null;
 };
+
+exports.findByEmailOrPhone = async (identifier) => {
+    const result = await pool.query(
+        `SELECT * FROM public.students
+         WHERE email = $1 OR phone = $1
+         LIMIT 1`,
+        [identifier]
+    );
+
+    return result.rows[0] || null;
+};
