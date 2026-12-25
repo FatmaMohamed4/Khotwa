@@ -2,6 +2,9 @@ const express = require("express");
 const cors = require("cors");
 
 const studentRoutes = require("../src/routes/student.routes.js");
+const passwordRoutes =require("../src//routes/password.routes.js")
+
+
 const errorHandler = require("./error/errorHandler.js");
 
 const app = express();
@@ -13,6 +16,7 @@ app.use(express.urlencoded({ extended: true }));
 
 // Routes
 app.use("/api/students", studentRoutes);
+app.use("/api/password", passwordRoutes);
 
 // Health Check
 app.get("/", (req, res) => {
