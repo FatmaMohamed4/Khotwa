@@ -1,3 +1,4 @@
+const AppError = require("../error/appError.js");
 const { StudentAlreadyExistsError ,RequiredAllError, IncorrectCredentials} = require("../error/studentError.js");
 const StudentResponseDTO = require("../models/dto/student-response.dto.js");
 const studentRepository = require("../repo/student.repository.js");
@@ -14,7 +15,7 @@ exports.getStudentById = async (id) => {
     const student = await studentRepository.findById(id);
 
     if (!student) {
-        throw IncorrectCredentials()
+       throw new AppError("INVALID_CREDENTIALS", 400);
     }
 
     return new StudentResponseDTO(student);
@@ -24,14 +25,14 @@ exports.register = async ({ email, phone, name, password }) => {
 
     // 1. Check if password exists
     if (!name || !email || !phone || !password) {
-       throw RequiredAllError();
+       throw new AppError("REQUIRED_FIELDS", 400);
     }
 
     // 2. Check if email already exists
     const exists = await studentRepository.findByEmail(email);
 
     if (exists) {
-        throw new StudentAlreadyExistsError();
+        throw new AppError("EMAIL_EXISTS", 400);
     }
 
     // 3. Hash password
@@ -91,7 +92,7 @@ exports.login = async ({ identifier, password }) => {
     const student = await studentRepository.findByEmailOrPhone(identifier);
 
     if (!student) {
-        throw IncorrectCredentials();
+        throw new AppError("INVALID_CREDENTIALS", 400);
     }
 
     const isPasswordValid = await comparePassword(
@@ -100,7 +101,7 @@ exports.login = async ({ identifier, password }) => {
     );
 
     if (!isPasswordValid) {
-        throw IncorrectCredentials();
+        throw new AppError("INVALID_CREDENTIALS", 400);
     }
 
     const accessToken = createAccessToken(student);

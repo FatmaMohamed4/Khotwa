@@ -20,13 +20,19 @@
 //         error: 'Something went wrong',
 //     })
 // }
+const translate = require("../utils/translate.js");
 
-const errorHandler = (err, req, res, next) => {
+module.exports = (err, req, res, next) => {
+    console.error(err);
+
     const statusCode = err.statusCode || 500;
 
-    return res.status(statusCode).json({
-        message: err.message || "Something went wrong"
+    const message = translate(
+        err.code || "SERVER_ERROR",
+        req.language
+    );
+
+    res.status(statusCode).json({
+        message
     });
 };
-
-module.exports = errorHandler;

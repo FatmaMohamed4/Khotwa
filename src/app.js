@@ -6,6 +6,7 @@ const passwordRoutes =require("../src/routes/password.routes.js")
 
 
 const errorHandler = require("./error/errorHandler.js");
+const languageMiddleware = require("./middleware/language.middleware.js");
 
 const app = express();
 
@@ -13,10 +14,15 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
-
+app.use(languageMiddleware);
 // Routes
 app.use("/api/students", studentRoutes);
 app.use("/api/password", passwordRoutes);
+
+
+
+
+
 
 // Health Check
 app.get("/", (req, res) => {

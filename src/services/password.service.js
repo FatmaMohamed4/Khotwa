@@ -20,7 +20,7 @@ const {
 exports.forgotPassword = async ({ email } = {}) => {
 
     if (!email) {
-        throw new AppError("Email is required", 400);
+        throw new AppError("REQUIRED_FIELDS", 400);
     }
 
     const student = await findByEmail(email);
@@ -53,10 +53,7 @@ exports.forgotPassword = async ({ email } = {}) => {
 
         console.error("OTP Email Error:", error);
 
-        throw new AppError(
-            "Unable to send OTP. Please try again.",
-            500
-        );
+        throw new AppError("SERVER_ERROR", 500);
     }
 
     return {
@@ -68,13 +65,13 @@ exports.forgotPassword = async ({ email } = {}) => {
 exports.verifyResetOTP = async ({ email, otp } = {}) => {
 
     if (!email || !otp) {
-        throw new AppError("Email and OTP are required", 400);
+        throw new AppError("REQUIRED_FIELDS", 400);
     }
 
     const student = await findByEmail(email);
 
    if (!student || !student.reset_otp_hash) {
-    throw new AppError("Invalid or expired OTP", 400);
+    throw new AppError("INVALID_OTP", 400);
 }
 
     if (student.reset_otp_attempts >= 5) {
@@ -82,7 +79,7 @@ exports.verifyResetOTP = async ({ email, otp } = {}) => {
     }
 
     if (new Date(student.reset_otp_expires_at) <= new Date()) {
-        throw new AppError("OTP has expired", 400);
+        throw new AppError("INVALID_OTP", 400);
     }
 
 const enteredHash = hashOTP(otp);
@@ -96,7 +93,7 @@ const isValid =
     if (!isValid) {
         await incrementOTPAttempts(student.id);
 
-        throw new AppError("Invalid or expired OTP", 400);
+        throw new AppError("INVALID_OTP", 400);
     }
 
     // OTP صحيح: ننشئ Reset Token
@@ -128,11 +125,11 @@ exports.resetPassword = async ({
 } = {}) => {
 
     if (!resetToken || !password || !rePassword) {
-        throw new AppError("All fields are required", 400);
+        throw new AppError("REQUIRED_FIELDS", 400);
     }
 
     if (password !== rePassword) {
-        throw new AppError("Passwords do not match", 400);
+        throw new AppError("PASSWORD_MISMATCH", 400);
     }
 
  
@@ -142,7 +139,7 @@ exports.resetPassword = async ({
     const student = await findByResetToken(tokenHash);
 
     if (!student) {
-        throw new AppError("Invalid or expired reset token", 400);
+        throw new AppError("INVALID_OTP", 400);
     }
 
     const hashedPassword = await hashPassword(password);
@@ -154,7 +151,7 @@ exports.resetPassword = async ({
     );
 
     if (!updatedStudent) {
-        throw new AppError("Invalid or expired reset token", 400);
+        throw new AppError("INVALID_OTP", 400);
     }
 
     return {

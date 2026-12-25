@@ -1,0 +1,9 @@
+{
+  "REQUIRED_FIELDS": "All fields are required",
+  "INVALID_CREDENTIALS": "Invalid email or password",
+  "STUDENT_NOT_FOUND": "Student not found",
+  "EMAIL_EXISTS": "Email already exists",
+  "PASSWORD_MISMATCH": "Passwords do not match",
+  "INVALID_OTP": "Invalid or expired OTP",
+  "SERVER_ERROR": "Internal server error"
+}
