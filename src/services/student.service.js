@@ -32,7 +32,7 @@ exports.getStudentById = async (id, language = "en") => {
 };
 
 exports.register = async (
-    { email, phone, name, password },
+    { email, phone, name, password } = {},
     language = "en"
 ) => {
 
@@ -45,6 +45,12 @@ exports.register = async (
     if (exists) {
         throw new AppError("EMAIL_EXISTS", 409);
     }
+
+    const phoneExists = await studentRepository.findByPhone(phone);
+
+if (phoneExists) {
+    throw new AppError("PHONE_EXISTS", 409);
+}
 
     const hashedPassword = await hashPassword(password);
 

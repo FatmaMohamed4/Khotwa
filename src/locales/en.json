@@ -19,6 +19,7 @@
     "EMAIL_EXISTS": "Email already exists",
     "PASSWORD_MISMATCH": "Passwords do not match",
     "INVALID_OTP": "Invalid or expired OTP",
-    "SERVER_ERROR": "Internal server error"
+    "SERVER_ERROR": "Internal server error",
+    "PHONE_EXISTS":"Phone already exists"
   }
 }
