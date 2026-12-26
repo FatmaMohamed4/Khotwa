@@ -101,3 +101,23 @@ exports.login = async (
         refreshToken
     };
 };
+
+
+exports.deleteStudent = async (email, language = "en") => {
+
+    // if (!email) {
+    //     throw new AppError("REQUIRED_FIELDS", 400);
+    // }
+
+    const student = await studentRepository.findByEmail(email);
+
+    if (!student) {
+        throw new AppError("STUDENT_NOT_FOUND", 404);
+    }
+
+    await studentRepository.deleteByEmail(email);
+
+    return {
+        message: translate("SUCCESS.STUDENT_DELETED", language)
+    };
+};

@@ -68,3 +68,13 @@ exports.findByPhone = async (phone) => {
 
     return result.rows[0];
 };
+
+
+exports.deleteByEmail = async (email) => {
+    const result = await pool.query(
+        "DELETE FROM students WHERE email = $1 RETURNING id",
+        [email]
+    );
+
+    return result.rows[0];
+};
