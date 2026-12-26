@@ -2,7 +2,10 @@ const { forgotPassword, verifyResetOTP, resetPassword } = require("../services/p
 
 exports.forgotPassword = async (req, res, next) => {
     try {
-        const result = await forgotPassword(req.body);
+        const result = await forgotPassword(
+            req.body,
+            req.language
+        );
 
         return res.status(200).json(result);
 
@@ -27,8 +30,9 @@ exports.verifyResetOTP = async (req, res, next) => {
 exports.resetPassword = async (req, res, next) => {
     try {
         const result = await resetPassword({
-            ...req.body,
-            resetToken: req.headers["x-reset-token"]
+            resetToken: req.headers["x-reset-token"],
+            password: req.body.password,
+            rePassword: req.body.rePassword
         });
 
         return res.status(200).json(result);

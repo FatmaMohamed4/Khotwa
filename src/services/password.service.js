@@ -5,7 +5,7 @@ const { findByEmail } = require("../repo/student.repository.js");
 const { hashPassword } = require("../utils/hash.js");
 const { hashOTP, generateResetToken, hashResetToken, generateOTP } = require("../utils/otp.js");
 const { sendResetPasswordOTP } = require("./email.service.js");
-
+const translate = require("../utils/translate.js");
 const {
     clearResetOTP,
     incrementOTPAttempts,
@@ -17,7 +17,7 @@ const {
 
 
 
-exports.forgotPassword = async ({ email } = {}) => {
+exports.forgotPassword = async ({ email } = {}, language = "en") => {
 
     if (!email) {
         throw new AppError("REQUIRED_FIELDS", 400);
@@ -27,7 +27,7 @@ exports.forgotPassword = async ({ email } = {}) => {
 
     if (!student) {
         return {
-            message: "If the email exists, an OTP will be sent."
+            message: translate("SUCCESS.OTP_SENT", language)
         };
     }
 
@@ -57,11 +57,9 @@ exports.forgotPassword = async ({ email } = {}) => {
     }
 
     return {
-        message: "If the email exists, an OTP will be sent."
+        message: translate("SUCCESS.OTP_SENT", language)
     };
 };
-
-
 exports.verifyResetOTP = async ({ email, otp } = {}) => {
 
     if (!email || !otp) {

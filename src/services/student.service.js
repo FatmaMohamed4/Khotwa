@@ -1,98 +1,79 @@
+
 const AppError = require("../error/appError.js");
-const { StudentAlreadyExistsError ,RequiredAllError, IncorrectCredentials} = require("../error/studentError.js");
 const StudentResponseDTO = require("../models/dto/student-response.dto.js");
 const studentRepository = require("../repo/student.repository.js");
-const { hashPassword ,comparePassword} = require("../utils/hash.js");
-const {createAccessToken, createRefreshToken}  = require('../utils/jwt.js')
 
+const { hashPassword, comparePassword } = require("../utils/hash.js");
+const { createAccessToken, createRefreshToken } = require("../utils/jwt.js");
+const translate = require("../utils/translate.js");
 
-exports.getAllStudents = async () => {
+exports.getAllStudents = async (language = "en") => {
     const students = await studentRepository.findAll();
-    return students.map(student => new StudentResponseDTO(student));
+
+    return {
+        message: translate("SUCCESS.STUDENTS_FETCHED", language),
+        students: students.map(
+            student => new StudentResponseDTO(student)
+        )
+    };
 };
 
-exports.getStudentById = async (id) => {
+exports.getStudentById = async (id, language = "en") => {
     const student = await studentRepository.findById(id);
 
     if (!student) {
-       throw new AppError("INVALID_CREDENTIALS", 400);
+        throw new AppError("STUDENT_NOT_FOUND", 404);
     }
 
-    return new StudentResponseDTO(student);
+    return {
+        message: translate("SUCCESS.STUDENT_FETCHED", language),
+        student: new StudentResponseDTO(student)
+    };
 };
 
-exports.register = async ({ email, phone, name, password }) => {
+exports.register = async (
+    { email, phone, name, password },
+    language = "en"
+) => {
 
-    // 1. Check if password exists
     if (!name || !email || !phone || !password) {
-       throw new AppError("REQUIRED_FIELDS", 400);
+        throw new AppError("REQUIRED_FIELDS", 400);
     }
 
-    // 2. Check if email already exists
     const exists = await studentRepository.findByEmail(email);
 
     if (exists) {
-        throw new AppError("EMAIL_EXISTS", 400);
+        throw new AppError("EMAIL_EXISTS", 409);
     }
 
-    // 3. Hash password
     const hashedPassword = await hashPassword(password);
 
-    // 4. Create student
-  const student = await studentRepository.create(
-    email,
-    phone,
-    name,
-    hashedPassword
-);
+    const student = await studentRepository.create(
+        email,
+        phone,
+        name,
+        hashedPassword
+    );
 
-    // 5. Return safe student data
-    return new StudentResponseDTO(student);
+    return {
+        message: translate("SUCCESS.REGISTERED", language),
+        student: new StudentResponseDTO(student)
+    };
 };
 
-
-// exports.login = async ({ email, password }) => {
-
-//     if (!email || !password) {
-//         throw  RequiredAllError()
-//     }
-
-//     const student = await studentRepository.findByEmail(email);
-
-//     if (!student) {
-//         throw IncorrectCredentials();
-//     }
-
-//     const isPasswordValid = await comparePassword(
-//         password,
-//         student.password
-//     );
-
-//     if (!isPasswordValid) {
-//         throw IncorrectCredentials();
-//     }
-
-//     const accessToken = createAccessToken(student);
-//     const refreshToken = createRefreshToken(student);
-
-//     return {
-//         student: new StudentResponseDTO(student),
-//         accessToken,
-//         refreshToken
-//     };
-// };
-
-
-exports.login = async ({ identifier, password }) => {
+exports.login = async (
+    { identifier, password },
+    language = "en"
+) => {
 
     if (!identifier || !password) {
-        throw RequiredAllError();
+        throw new AppError("REQUIRED_FIELDS", 400);
     }
 
     const student = await studentRepository.findByEmailOrPhone(identifier);
 
     if (!student) {
-        throw new AppError("INVALID_CREDENTIALS", 400);
+        throw new AppError("INVALID_CREDENTIALS", 401);
     }
 
     const isPasswordValid = await comparePassword(
@@ -101,13 +82,14 @@ exports.login = async ({ identifier, password }) => {
     );
 
     if (!isPasswordValid) {
-        throw new AppError("INVALID_CREDENTIALS", 400);
+        throw new AppError("INVALID_CREDENTIALS", 401);
     }
 
     const accessToken = createAccessToken(student);
     const refreshToken = createRefreshToken(student);
 
     return {
+        message: translate("SUCCESS.LOGIN", language),
         student: new StudentResponseDTO(student),
         accessToken,
         refreshToken

@@ -1,9 +1,24 @@
+
 {
-  "REQUIRED_FIELDS": "All fields are required",
-  "INVALID_CREDENTIALS": "Invalid email or password",
-  "STUDENT_NOT_FOUND": "Student not found",
-  "EMAIL_EXISTS": "Email already exists",
-  "PASSWORD_MISMATCH": "Passwords do not match",
-  "INVALID_OTP": "Invalid or expired OTP",
-  "SERVER_ERROR": "Internal server error"
+  "SUCCESS": {
+    "REGISTERED": "Registered successfully",
+    "LOGIN": "Logged in successfully",
+    "LOGOUT": "Logged out successfully",
+    "PASSWORD_CHANGED": "Password changed successfully",
+    "OTP_SENT": "OTP sent successfully",
+    "OTP_VERIFIED": "OTP verified successfully",
+    "PROFILE_UPDATED": "Profile updated successfully",
+    "STUDENT_DELETED": "Student deleted successfully",
+    "STUDENTS_FETCHED": "Students retrieved successfully",
+        "STUDENT_FETCHED": "Student retrieved successfully"
+  },
+  "ERROR": {
+    "REQUIRED_FIELDS": "All fields are required",
+    "INVALID_CREDENTIALS": "Invalid email or password",
+    "STUDENT_NOT_FOUND": "Student not found",
+    "EMAIL_EXISTS": "Email already exists",
+    "PASSWORD_MISMATCH": "Passwords do not match",
+    "INVALID_OTP": "Invalid or expired OTP",
+    "SERVER_ERROR": "Internal server error"
+  }
 }

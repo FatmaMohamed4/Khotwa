@@ -1,53 +1,44 @@
-const studentService = require("../services/student.service");
+
+const studentService = require("../services/student.service.js");
 
 exports.getAllStudents = async (req, res, next) => {
     try {
-        const students = await studentService.getAllStudents();
+         const result = await studentService.getAllStudents(req.language);
 
         return res.status(200).json({
             success: true,
-            data: students
+            ...result
         });
-
     } catch (error) {
-        console.error(error);
         next(error);
     }
 };
-
 
 exports.getStudentById = async (req, res, next) => {
     try {
-        const student = await studentService.getStudentById(
-            req.params.id
+        const result = await studentService.getStudentById(
+            req.params.id,
+            req.language
         );
 
-        res.status(200).json({
+        return res.status(200).json({
             success: true,
-            data: student
+            ...result
         });
-
     } catch (error) {
         next(error);
     }
 };
-
-
 exports.register = async (req, res, next) => {
     try {
-        const { email, phone, name, password } = req.body;
+        const result = await studentService.register(
+            req.body,
+            req.language
+        );
 
-        const student = await studentService.register({
-            email,
-            phone,
-            name,
-            password
-        });
-
-        res.status(201).json({
+        return res.status(201).json({
             success: true,
-            message: "Registered successfully",
-            data: student
+            ...result
         });
 
     } catch (error) {
@@ -57,12 +48,15 @@ exports.register = async (req, res, next) => {
 
 exports.login = async (req, res, next) => {
     try {
-        
-        // console.log(req.body);
+        const result = await studentService.login(
+            req.body,
+            req.language
+        );
 
-        const result = await studentService.login(req.body);
-
-        return res.status(200).json(result);
+        return res.status(200).json({
+            success: true,
+            ...result
+        });
 
     } catch (error) {
         next(error);

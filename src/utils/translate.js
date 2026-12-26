@@ -4,7 +4,12 @@ const en = require("../locales/en.json");
 const translate = (key, language = "en") => {
     const messages = language === "ar" ? ar : en;
 
-    return messages[key] || en[key] || key;
+    const result = key.split(".").reduce(
+        (obj, part) => obj?.[part],
+        messages
+    );
+
+    return result || key;
 };
 
 module.exports = translate;
