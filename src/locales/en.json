@@ -10,7 +10,7 @@
     "PROFILE_UPDATED": "Profile updated successfully",
     "STUDENT_DELETED": "Student deleted successfully",
     "STUDENTS_FETCHED": "Students retrieved successfully",
-        "STUDENT_FETCHED": "Student retrieved successfully"
+    "STUDENT_FETCHED": "Student retrieved successfully"
   },
   "ERROR": {
     "REQUIRED_FIELDS": "All fields are required",

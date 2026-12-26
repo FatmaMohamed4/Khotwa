@@ -60,7 +60,7 @@ exports.forgotPassword = async ({ email } = {}, language = "en") => {
         message: translate("SUCCESS.OTP_SENT", language)
     };
 };
-exports.verifyResetOTP = async ({ email, otp } = {}) => {
+exports.verifyResetOTP = async ({ email, otp } = {}, language = "en") => {
 
     if (!email || !otp) {
         throw new AppError("REQUIRED_FIELDS", 400);
@@ -91,7 +91,7 @@ const isValid =
     if (!isValid) {
         await incrementOTPAttempts(student.id);
 
-        throw new AppError("INVALID_OTP", 400);
+       throw new AppError("INVALID_OTP", 400);
     }
 
     // OTP صحيح: ننشئ Reset Token
@@ -111,37 +111,40 @@ await saveResetToken(
 );
 
     return {
-        message: "OTP verified successfully",
-        resetToken
+    message: translate("SUCCESS.OTP_VERIFIED", language),
+    resetToken
     };
 };
-
 exports.resetPassword = async ({
     resetToken,
     password,
     rePassword
-} = {}) => {
+} = {}, language = "en") => {
 
+    // Validate required fields
     if (!resetToken || !password || !rePassword) {
         throw new AppError("REQUIRED_FIELDS", 400);
     }
 
+    // Check password confirmation
     if (password !== rePassword) {
         throw new AppError("PASSWORD_MISMATCH", 400);
     }
 
- 
-
+    // Hash reset token
     const tokenHash = hashResetToken(resetToken);
 
+    // Find student using reset token
     const student = await findByResetToken(tokenHash);
 
     if (!student) {
         throw new AppError("INVALID_OTP", 400);
     }
 
+    // Hash new password
     const hashedPassword = await hashPassword(password);
 
+    // Update password
     const updatedStudent = await updatePassword(
         student.id,
         tokenHash,
@@ -153,6 +156,6 @@ exports.resetPassword = async ({
     }
 
     return {
-        message: "Password reset successfully"
+        message: translate("SUCCESS.PASSWORD_CHANGED", language)
     };
 };

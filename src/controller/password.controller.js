@@ -17,7 +17,7 @@ exports.forgotPassword = async (req, res, next) => {
 
 exports.verifyResetOTP = async (req, res, next) => {
     try {
-        const result = await verifyResetOTP(req.body);
+        const result = await verifyResetOTP(req.body,req.language);
 
         return res.status(200).json(result);
 
@@ -31,13 +31,16 @@ exports.resetPassword = async (req, res, next) => {
     try {
         const result = await resetPassword({
             resetToken: req.headers["x-reset-token"],
-            password: req.body.password,
-            rePassword: req.body.rePassword
+            password: req.body?.password,
+            rePassword: req.body?.rePassword
+        }, req.language);
+
+        return res.status(200).json({
+            success: true,
+            ...result
         });
 
-        return res.status(200).json(result);
     } catch (error) {
         next(error);
-         console.log(error.stack);
     }
 };
